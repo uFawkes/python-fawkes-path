@@ -11,6 +11,14 @@ Desired-state Kubernetes manifests for this service live in a separate repo: [uF
 - `GET /metrics` — Prometheus metrics
 - `GET /demo/span` — emits a sample OpenTelemetry trace span
 
+## Where it runs
+| Environment | Address |
+| --- | --- |
+| Staging | <https://python-fawkes-path-staging.apps.platform.ufawkes.dev> |
+| Production | <https://python-fawkes-path-prod.apps.platform.ufawkes.dev> |
+
+The Fawkes platform sets these addresses and their certificates from its own configuration ([uFawkes/fawkes#3738](https://github.com/uFawkes/fawkes/issues/3738)), so they aren't in the GitOps repo.
+
 ## Local development
 ```
 pip install -r requirements.txt -r requirements-dev.txt
