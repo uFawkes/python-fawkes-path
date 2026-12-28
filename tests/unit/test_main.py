@@ -54,3 +54,15 @@ def test_demo_span():
     data = response.json()
     assert "trace_id" in data
     assert len(data["trace_id"]) == 32  # 128-bit hex
+
+
+@pytest.mark.unit
+def test_metric_labels_do_not_grow_with_what_clients_send():
+    client.get("/no-such-page-1")
+    client.get("/no-such-page-2")
+    client.request("MADEUP", "/")
+    body = client.get("/metrics").text
+    assert "no-such-page" not in body
+    assert "MADEUP" not in body
+    assert 'endpoint="unmatched"' in body
+    assert 'method="OTHER"' in body
