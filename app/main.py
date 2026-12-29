@@ -99,6 +99,10 @@ REQUEST_LATENCY = Histogram(
     ["method", "endpoint"],
 )
 
+# Label values must come from a fixed set: a client chooses the path and the method, and each new
+# value is a new time series that Prometheus keeps in memory.
+METHODS = {"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
+
 metrics_app = make_asgi_app()
 app.mount("/metrics", metrics_app)
 
@@ -115,10 +119,11 @@ async def track_metrics(request: Request, call_next: Callable) -> Response:
     response = await call_next(request)
 
     elapsed = time.perf_counter() - start
-    REQUEST_COUNT.labels(
-        method=method, endpoint=path, status=response.status_code
-    ).inc()
-    REQUEST_LATENCY.labels(method=method, endpoint=path).observe(elapsed)
+    # The router sets "route" only when a declared route matched.
+    endpoint = getattr(request.scope.get("route"), "path", "unmatched")
+    verb = method if method in METHODS else "OTHER"
+    REQUEST_COUNT.labels(method=verb, endpoint=endpoint, status=response.status_code).inc()
+    REQUEST_LATENCY.labels(method=verb, endpoint=endpoint).observe(elapsed)
     logger.info("%s %s %d %.3fs", method, path, response.status_code, elapsed)
     return response
 
