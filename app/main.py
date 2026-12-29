@@ -122,7 +122,9 @@ async def track_metrics(request: Request, call_next: Callable) -> Response:
     # The router sets "route" only when a declared route matched.
     endpoint = getattr(request.scope.get("route"), "path", "unmatched")
     verb = method if method in METHODS else "OTHER"
-    REQUEST_COUNT.labels(method=verb, endpoint=endpoint, status=response.status_code).inc()
+    REQUEST_COUNT.labels(
+        method=verb, endpoint=endpoint, status=response.status_code
+    ).inc()
     REQUEST_LATENCY.labels(method=verb, endpoint=endpoint).observe(elapsed)
     logger.info("%s %s %d %.3fs", method, path, response.status_code, elapsed)
     return response
